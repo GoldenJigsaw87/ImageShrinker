@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Three.js Scene</title>
+<style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+</style>
+</head>
+<body>
+    
+    <script type="module">
+        import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
+
+        // Scene setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        const resetButton = document.createElement("resetButton")
+        document.body.appendChild(renderer.domElement);
+        let imageSection = document.getElementById("imageSection")
+        // const downloadSection = document.getElementById("downloadSection")
+
+        // Add a cube
+        const geometry = new THREE.BoxGeometry();
+        const material = new THREE.MeshStandardMaterial({ color: 0x007bff });
+        const cube = new THREE.Mesh(geometry, material);
+        scene.add(cube);
+
+        // Lighting
+        const light = new THREE.DirectionalLight(0xffffff, 1);
+        light.position.set(5, 5, 5);
+        scene.add(light);
+
+        camera.position.z = 3;
+
+        // Animation loop
+        function animate() {
+        requestAnimationFrame(animate);
+        cube.rotation.x += 0.01;
+        cube.rotation.y += 0.01;
+        renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+    <input type="file" id="aFile">
+    <img src="" alt="" id="aImage">
+    <section id="downloadArea"></section>
+
+    <script>
+        const aFile = document.getElementById("aFile")
+        const aImage = document.getElementById("aImage")
+        const width = document.getElementById("width")
+        const downloadSection = document.getElementById("downloadSection")
+
+        aFile.addEventListener("change", (e) => {
+            onFileChange(e)
+        })
+        async function onFileChange(e) {
+            alert("running")
+            const img = new Image()
+            const objectURL = URL.createObjectURL(target)
+            let target = e.target.files[0]
+            const fd = new FormData()
+            fd.append("image", target)
+
+            aFile.addEventListener("change", (ev) => {
+                if(ev.target.files.length > 0) {
+                    for(file of ev.target.files) {
+                        console.log(file)
+                    }   
+                    onFileChange(ev)
+                }
+                onFileChange(e)
+            })
+            function returnFileType(){
+                switch (target.type) {
+                    case "image/jpeg":
+                        return "jpg"
+                    case "image/png":
+                        return "png"
+                    default:
+                        return "jpg"
+                }
+            }
+            img.onLoad = async () => {
+                const widthTwo = width.target.value != "" ? width.target.value : 
+                img.width
+
+               
+                const height = img.height
+
+                console.log(width, height)
+
+                URL.revokeObjectURL(objectURL)
+            }
+            function onFileChange(e) {
+                const target = e.target.files[0]
+                const objectURL = URL.createObjectURL(target)
+            }
+            aFile.addEventListener("change", (e) => {
+                onFileChange(e)
+            })
+            resetButton.addEventListener("click", resetWebsite); {
+    
+            }
+            img.src = target
+            const searchParams = new URLSearchParams()
+            const fetchURL  = new URL("https://image-shrink-backend-seven.vercel.app/api/compress")
+            searchParams.set("width", widthTwo)
+            fetchURL.search = searchParams
+            const res = await fetch( fetchURL, {
+                method: "POST",
+                body: fd
+            })
+            if (!res.ok) {
+                alert(`Server Error Occured: ${res.status}`)
+            }
+            const ourFirstBlob = await res.blob()
+            const a = document.createElement("a")
+            a.href = imageURL
+            a.download = "compressed-image"
+            document.body.appendChild(a)
+            a.click()
+            a.remove()
+
+            aImage.src = imageURL
+            a.download = file.name + "-compressed"
+
+            downloadSection.appendChild(a)
+
+            const imageURL = URL.createObjectURL(ourFirstBlob)
+            aImage.src = imageURL
+            
+
+            const newSection = document.createElement("section")
+            newSection.innerHTML = `
+            <img src="${imageURL}" ${file.name + "-resized.jpg"}">
+            `
+
+            imageSection.innerHTML = ""
+            downloadSection.innerHTML = ""
+        }
+    </script>
+</body>
+</html>

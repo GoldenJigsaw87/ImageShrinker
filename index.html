@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mark's image resizer</title>
+<style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+    background-color { background-color: rgb(248, 251, 24); }
+</style>
+</head>
+<body>
+   
+<script>
+    
+    </script>
+    <input type="file" id="aFile">
+    <img src="" alt="" id="aImage">
+    <script>
+        const aFile = document.getElementById("aFile")
+        const aImage = document.getElementById("aImage")
+        const width = document.getElementById("width")
+
+        aFile.addEventListener("change", (e) => {
+            onFileChange(e)
+        })
+        async function onFileChange(e) {
+            alert("running")
+            const img = new Image()
+            const objectURL = URL.createObjectURL(target)
+            let target = e.target.files[0]
+            const fd = new FormData()
+            fd.append("image", target)
+
+
+
+            img.onLoad = async () => {
+                const widthTwo = width.target.value != "" ? width.target.value : 
+                img.width
+
+               
+                const height = img.height
+
+                console.log(width, height)
+
+                URL.revokeObjectURL(objectURL)
+            }
+            function onFileChange(e) {
+                const target = e.target.files[0]
+                const objectURL = URL.createObjectURL(target)
+            }
+            aFile.addEventListener("change", (e) => {
+                onFileChange(e)
+            })
+            resetButton.addEventListener("click", resetWebsite); {
+    
+            }
+            img.src = target
+            const searchParams = new URLSearchParams()
+            const fetchURL  = new URL("https://image-shrink-backend-seven.vercel.app/api/compress")
+            searchParams.set("width", widthTwo)
+            fetchURL.search = searchParams
+            const res = await fetch( fetchURL, {
+                method: "POST",
+                body: fd
+            })
+            if (!res.ok) {
+                alert(`Server Error Occured: ${res.status}`)
+            }
+            const ourFirstBlob = await res.blob()
+            const a = document.createElement("a")
+            a.href = imageURL
+            a.download = "compressed-image"
+            document.body.appendChild(a)
+            a.click()
+            a.remove()
+
+            aImage.src = 
+
+            const imageURL = URL.createObjectURL(ourFirstBlob)
+            aImage.src = imageURL
+        }
+    </script>
+</body>
+</html>
